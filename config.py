@@ -4,7 +4,12 @@ from dotenv import load_dotenv
 load_dotenv()
 
 LINE_CHANNEL_ACCESS_TOKEN = os.getenv("LINE_CHANNEL_ACCESS_TOKEN", "")
-LINE_GROUP_ID = os.getenv("LINE_GROUP_ID", "")
+# 支援多群組：用逗號分隔，例如 "Cxxxx,Cyyyy,Czzzz"
+LINE_GROUP_IDS = [
+    gid.strip()
+    for gid in os.getenv("LINE_GROUP_IDS", os.getenv("LINE_GROUP_ID", "")).split(",")
+    if gid.strip()
+]
 
 # 硬寫觀察清單（股票代號，不含 .TW 後綴）
 WATCHLIST = [

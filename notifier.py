@@ -4,13 +4,13 @@ Line Messaging API 推播模組
 
 import requests
 from datetime import datetime
-from config import LINE_CHANNEL_ACCESS_TOKEN, LINE_GROUP_ID
+from config import LINE_CHANNEL_ACCESS_TOKEN, LINE_GROUP_IDS
 
 
 def send_line_message(stocks: list[dict]):
-    """推播每日行情至 Line 群組。"""
-    if not LINE_CHANNEL_ACCESS_TOKEN or not LINE_GROUP_ID:
-        print("[LINE] 缺少 LINE_CHANNEL_ACCESS_TOKEN 或 LINE_GROUP_ID，跳過推播")
+    """推播每日行情至所有 Line 群組。"""
+    if not LINE_CHANNEL_ACCESS_TOKEN or not LINE_GROUP_IDS:
+        print("[LINE] 缺少 LINE_CHANNEL_ACCESS_TOKEN 或 LINE_GROUP_IDS，跳過推播")
         return
 
     url = "https://api.line.me/v2/bot/message/push"
@@ -18,17 +18,20 @@ def send_line_message(stocks: list[dict]):
         "Authorization": f"Bearer {LINE_CHANNEL_ACCESS_TOKEN}",
         "Content-Type": "application/json",
     }
-    payload = {
-        "to": LINE_GROUP_ID,
-        "messages": [
-            _build_header_text(),
-            _build_flex_carousel(stocks),
-            _build_disclaimer(),
-        ],
-    }
-    resp = requests.post(url, headers=headers, json=payload)
-    resp.raise_for_status()
-    print(f"[LINE] 推播成功，共 {len(stocks)} 檔")
+    messages = [
+        _build_header_text(),
+        _build_flex_carousel(stocks),
+        _build_disclaimer(),
+    ]
+
+    for group_id in LINE_GROUP_IDS:
+        try:
+            payload = {"to": group_id, "messages": messages}
+            resp = requests.post(url, headers=headers, json=payload)
+            resp.raise_for_status()
+            print(f"[LINE] 推播成功 → {group_id}，共 {len(stocks)} 檔")
+        except Exception as e:
+            print(f"[LINE] 推播失敗 → {group_id}: {e}")
 
 
 # ── 訊息建構 ─────────────────────────────────────────────
