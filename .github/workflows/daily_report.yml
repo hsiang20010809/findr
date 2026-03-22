@@ -1,0 +1,26 @@
+name: Daily Stock Report
+
+on:
+  schedule:
+    # 台灣時間 14:05 = UTC 06:05
+    - cron: '5 6 * * 1-5'
+  workflow_dispatch: # 手動觸發按鈕
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run daily report
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_GROUP_ID: ${{ secrets.LINE_GROUP_ID }}
+        run: python scheduler.py --once
